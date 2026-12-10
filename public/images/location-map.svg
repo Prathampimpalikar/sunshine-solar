@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" font-family="DM Sans,Arial,sans-serif">
+<rect width="800" height="500" fill="#eef2f6"/>
+<path d="M0 380 C150 330 260 420 420 380 S700 300 800 340 V500 H0Z" fill="#cfe3f2"/>
+<rect x="520" y="40" width="230" height="130" rx="14" fill="#d3ead0"/>
+<rect x="40" y="60" width="180" height="110" rx="14" fill="#d3ead0"/>
+<g fill="#fff" stroke="#d9dee5" stroke-width="2"><rect x="250" y="40" width="110" height="80" rx="6"/><rect x="390" y="40" width="100" height="80" rx="6"/><rect x="40" y="200" width="150" height="90" rx="6"/><rect x="220" y="200" width="120" height="90" rx="6"/><rect x="570" y="210" width="180" height="90" rx="6"/></g>
+<g stroke="#fff" stroke-width="22" stroke-linecap="round" fill="none"><path d="M0 180 H800"/><path d="M370 0 V500"/><path d="M0 310 L800 250"/></g>
+<g stroke="#f7c35f" stroke-width="8" stroke-linecap="round" fill="none"><path d="M0 180 H800"/><path d="M370 0 V500" stroke="#dfe3e8"/></g>
+<circle cx="370" cy="180" r="46" fill="#f47a25" opacity=".18"/><circle cx="370" cy="180" r="20" fill="#f47a25" opacity=".25"/>
+<path d="M370 214 C340 176 338 150 370 140 C402 150 400 176 370 214Z" fill="#e8461f" stroke="#fff" stroke-width="4"/><circle cx="370" cy="166" r="10" fill="#fff"/>
+<g><rect x="400" y="120" width="290" height="62" rx="12" fill="#fff" stroke="#d9dee5"/><text x="418" y="146" font-size="20" font-weight="700" fill="#16233f">Sunshine Electrical &amp; Solar</text><text x="418" y="168" font-size="15" fill="#4c5566">Indora Square, Nagpur 440017</text></g>
+<text x="30" y="472" font-size="13" fill="#6b7587">Illustration of the location. Tap for live Google Maps.</text>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "name": "sunshine-electrical-solar",
+  "version": "1.0.0",
+  "description": "Website and enquiry backend for Sunshine Electrical & Solar (Sunshine Group)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js"
+  }
+}

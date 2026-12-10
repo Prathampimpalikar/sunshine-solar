@@ -617,7 +617,7 @@ async function handleNewsletterPost(req, res) {
 /** Serve static website files safely without exposing server code or secrets. */
 function serveStaticFile(req, res, reqPath) {
   let cleanPath = decodeURIComponent(reqPath);
-  if (cleanPath === '/') cleanPath = '/index.html';
+  if (cleanPath === '/') cleanPath = '/html/index.html';
 
   const lower = cleanPath.toLowerCase();
   if (
@@ -630,11 +630,19 @@ function serveStaticFile(req, res, reqPath) {
     return;
   }
 
-  const fullPath = path.resolve(PUBLIC_DIR, '.' + cleanPath);
+  let fullPath = path.resolve(PUBLIC_DIR, '.' + cleanPath);
   if (!fullPath.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
     return;
+  }
+
+  // Allow clean root-level HTML URLs (e.g., /contact.html -> public/html/contact.html)
+  if (!fs.existsSync(fullPath) && cleanPath.toLowerCase().endsWith('.html') && !cleanPath.toLowerCase().startsWith('/html/')) {
+    const htmlCandidate = path.resolve(PUBLIC_DIR, 'html', cleanPath.replace(/^\/+/, ''));
+    if (htmlCandidate.startsWith(path.join(PUBLIC_DIR, 'html') + path.sep)) {
+      fullPath = htmlCandidate;
+    }
   }
 
   fs.stat(fullPath, (err, stats) => {
