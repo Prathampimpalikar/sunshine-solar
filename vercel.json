@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "public/images/logo.png"
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/html/index.html" },
+    { "source": "/index.html", "destination": "/html/index.html" },
+    { "source": "/about.html", "destination": "/html/about.html" },
+    { "source": "/service.html", "destination": "/html/service.html" },
+    { "source": "/project.html", "destination": "/html/project.html" },
+    { "source": "/contact.html", "destination": "/html/contact.html" },
+    { "source": "/terms.html", "destination": "/html/terms.html" }
+  ]
+}

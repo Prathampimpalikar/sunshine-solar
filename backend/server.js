@@ -38,7 +38,7 @@ const BUSINESS_CONFIG = {
   contactEmail: process.env.CONTACT_EMAIL || 'Sunshineelectricalandsolar358@gmail.com',
 };
 
-const DATA_DIR = path.join(ROOT_DIR, 'data');
+const DATA_DIR = process.env.VERCEL ? path.join('/tmp', 'sunshine-data') : path.join(ROOT_DIR, 'data');
 const ENQUIRIES_FILE = path.join(DATA_DIR, 'enquiries.json');
 const NEWSLETTER_FILE = path.join(DATA_DIR, 'newsletter.json');
 
@@ -436,23 +436,27 @@ async function trySendEmail(enquiry, formattedText) {
 
 /** Handle POST /api/contact */
 async function handleContactPost(req, res) {
-  let rawBody = '';
-  try {
-    rawBody = await readRequestBody(req);
-  } catch {
-    return sendJson(res, 413, { ok: false, error: 'Request payload too large.' });
-  }
-
   let body = {};
-  const contentType = String(req.headers['content-type'] || '').toLowerCase();
-  try {
-    if (contentType.includes('application/x-www-form-urlencoded')) {
-      body = Object.fromEntries(new URLSearchParams(rawBody));
-    } else if (rawBody.trim()) {
-      body = JSON.parse(rawBody);
+  if (req.body && typeof req.body === 'object') {
+    body = req.body;
+  } else {
+    let rawBody = '';
+    try {
+      rawBody = await readRequestBody(req);
+    } catch {
+      return sendJson(res, 413, { ok: false, error: 'Request payload too large.' });
     }
-  } catch {
-    return sendJson(res, 400, { ok: false, error: 'Invalid request body.' });
+
+    const contentType = String(req.headers['content-type'] || '').toLowerCase();
+    try {
+      if (contentType.includes('application/x-www-form-urlencoded')) {
+        body = Object.fromEntries(new URLSearchParams(rawBody));
+      } else if (rawBody.trim()) {
+        body = JSON.parse(rawBody);
+      }
+    } catch {
+      return sendJson(res, 400, { ok: false, error: 'Invalid request body.' });
+    }
   }
 
   const name = String(body.name || body['Your name'] || '').trim();
@@ -542,18 +546,22 @@ async function handleContactPost(req, res) {
 
 /** Handle POST /api/newsletter (mail-only inquiry / subscription) */
 async function handleNewsletterPost(req, res) {
-  let rawBody = '';
-  try {
-    rawBody = await readRequestBody(req);
-  } catch {
-    return sendJson(res, 413, { ok: false, error: 'Request payload too large.' });
-  }
-
   let body = {};
-  try {
-    if (rawBody.trim()) body = JSON.parse(rawBody);
-  } catch {
-    return sendJson(res, 400, { ok: false, error: 'Invalid request body.' });
+  if (req.body && typeof req.body === 'object') {
+    body = req.body;
+  } else {
+    let rawBody = '';
+    try {
+      rawBody = await readRequestBody(req);
+    } catch {
+      return sendJson(res, 413, { ok: false, error: 'Request payload too large.' });
+    }
+
+    try {
+      if (rawBody.trim()) body = JSON.parse(rawBody);
+    } catch {
+      return sendJson(res, 400, { ok: false, error: 'Invalid request body.' });
+    }
   }
 
   const email = String(body.email || '').trim();
@@ -684,18 +692,37 @@ function serveStaticFile(req, res, reqPath) {
   });
 }
 
+/** Handle GET /api/health */
+function handleHealthGet(_req, res) {
+  return sendJson(res, 200, {
+    ok: true,
+    businessName: BUSINESS_CONFIG.businessName,
+    groupName: BUSINESS_CONFIG.groupName,
+    whatsappNumber: `91+ ${BUSINESS_CONFIG.whatsappNumber.replace(/^91/, '')}`,
+    contactEmail: BUSINESS_CONFIG.contactEmail,
+    emailConfigured: Boolean(process.env.SMTP_USER && (process.env.SMTP_PASS || '').trim()),
+  });
+}
+
+/** Handle GET /api/enquiries */
+function handleEnquiriesGet(req, res) {
+  const adminKey = process.env.ADMIN_KEY;
+  if (adminKey) {
+    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const provided = req.headers['x-admin-key'] || url.searchParams.get('key');
+    if (provided !== adminKey) {
+      return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+    }
+  }
+  const enquiries = readEnquiries();
+  return sendJson(res, 200, { ok: true, count: enquiries.length, enquiries });
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
   if (req.method === 'GET' && url.pathname === '/api/health') {
-    return sendJson(res, 200, {
-      ok: true,
-      businessName: BUSINESS_CONFIG.businessName,
-      groupName: BUSINESS_CONFIG.groupName,
-      whatsappNumber: `+${BUSINESS_CONFIG.whatsappNumber}`,
-      contactEmail: BUSINESS_CONFIG.contactEmail,
-      emailConfigured: Boolean(process.env.SMTP_USER && (process.env.SMTP_PASS || '').trim()),
-    });
+    return handleHealthGet(req, res);
   }
 
   if (req.method === 'POST' && url.pathname === '/api/contact') {
@@ -707,15 +734,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'GET' && url.pathname === '/api/enquiries') {
-    const adminKey = process.env.ADMIN_KEY;
-    if (adminKey) {
-      const provided = req.headers['x-admin-key'] || url.searchParams.get('key');
-      if (provided !== adminKey) {
-        return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
-      }
-    }
-    const enquiries = readEnquiries();
-    return sendJson(res, 200, { ok: true, count: enquiries.length, enquiries });
+    return handleEnquiriesGet(req, res);
   }
 
   if (req.method === 'GET' || req.method === 'HEAD') {
@@ -731,4 +750,12 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, formatEnquiryMessage };
+module.exports = {
+  server,
+  sendJson,
+  formatEnquiryMessage,
+  handleHealthGet,
+  handleContactPost,
+  handleNewsletterPost,
+  handleEnquiriesGet,
+};
