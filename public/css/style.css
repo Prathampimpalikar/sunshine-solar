@@ -29,8 +29,7 @@ nav{display:flex;gap:26px;font-weight:500;font-size:16px;white-space:nowrap}
 nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
 nav a:hover{border-color:var(--sun)}
 header .btn{flex:none;white-space:nowrap}
-.menu{display:none;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:700 15px var(--body);cursor:pointer}
-.menu span{display:block;flex:none;width:18px;height:2px;border-radius:2px;background:currentColor}
+.menu{display:none;background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;font:700 15px var(--body);color:var(--ink);cursor:pointer}
 
 .hero{position:relative;padding-block:0}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:44px;align-items:center;padding-block:56px}
@@ -149,7 +148,7 @@ footer{padding-block:48px 24px;border-top:1px solid var(--line);font-size:15px}
 .js .reveal.wait{opacity:0;transform:translateY(40px) rotateX(10deg)}
 
 @media(max-width:1020px){
- .menu{display:inline-flex}header .btn{display:none}
+ .menu{display:block}header .btn{display:none}
  nav{display:none;position:absolute;inset:100% 0 auto;flex-direction:column;gap:6px;padding:16px;background:#fff;border-bottom:1px solid var(--line)}
  nav.open{display:flex}
  .logo img{height:58px}
