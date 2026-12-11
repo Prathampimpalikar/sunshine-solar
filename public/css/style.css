@@ -29,7 +29,8 @@ nav{display:flex;gap:26px;font-weight:500;font-size:16px;white-space:nowrap}
 nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
 nav a:hover{border-color:var(--sun)}
 header .btn{flex:none;white-space:nowrap}
-.menu{display:none;background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;font:700 15px var(--body);color:var(--ink);cursor:pointer}
+.menu{display:none;align-items:center;justify-content:center;gap:5px;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.menu span{display:block;width:18px;height:2px;border-radius:2px;background:currentColor}
 
 .hero{position:relative;padding-block:0}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:44px;align-items:center;padding-block:56px}
